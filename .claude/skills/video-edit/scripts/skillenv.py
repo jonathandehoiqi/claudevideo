@@ -320,6 +320,10 @@ def hyperframes_env(node=None, ffmpeg=None, environ=None, pathsep=os.pathsep, di
             parts = [d] + [p for p in parts if p != d]
     env[key] = pathsep.join(parts)
     env.setdefault('HYPERFRAMES_NO_TELEMETRY', '1')
+    # onnxruntime-node's postinstall downloads a CUDA build on Linux x64 and fails the whole npx install when
+    # that download 404s (no GPU here anyway: the cutout runs on the CPU). Skip it unless CUDA was asked for.
+    if not env.get('HYPERFRAMES_CUDA'):
+        env.setdefault('npm_config_onnxruntime_node_install_cuda', 'skip')
     return env
 
 

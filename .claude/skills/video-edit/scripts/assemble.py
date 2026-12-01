@@ -24,6 +24,12 @@ FF, FP = skillenv.tool('ffmpeg'), skillenv.tool('ffprobe')
 def size(f):
     w, h = subprocess.run([FP, '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f],
                           **skillenv.TEXT).stdout.strip().split(',')[:2]
+    # Phone clips are often stored landscape with a rotation flag; ffmpeg auto-rotates before the filters run,
+    # so crop math must use the displayed size.
+    rot = subprocess.run([FP, '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream_side_data=rotation',
+                          '-of', 'default=nw=1:nk=1', f], **skillenv.TEXT).stdout.strip().splitlines()
+    if rot and rot[0].lstrip('-').isdigit() and abs(int(rot[0])) % 180 == 90:
+        w, h = h, w
     return int(w), int(h)
 
 
